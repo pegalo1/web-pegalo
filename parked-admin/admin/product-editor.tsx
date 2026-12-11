@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { FileText } from 'lucide-react';
 import type { ManagedProduct } from '../content-policy';
-import { productFamilies } from '../products';
+import { productCategories } from '../products';
 
 type ProductEditorProps = {
   product: ManagedProduct;
@@ -43,15 +43,12 @@ export default function ProductEditor({
         <label>
           Marca principal
           <select
-            value={product.line}
+            value={product.brand}
             onChange={(e) =>
-              onEdit({
-                line: e.target.value,
-                lines: [...new Set([...product.lines, e.target.value])],
-              })
+              onEdit({ brand: e.target.value as 'Pegalo' | 'Artesanato' })
             }
           >
-            {['Pegalo', 'Artesanato', 'Instalador'].map((l) => (
+            {['Pegalo', 'Artesanato'].map((l) => (
               <option key={l}>{l}</option>
             ))}
           </select>
@@ -59,10 +56,10 @@ export default function ProductEditor({
         <label>
           Tipo de producto
           <select
-            value={product.family}
-            onChange={(e) => onEdit({ family: e.target.value })}
+            value={product.category}
+            onChange={(e) => onEdit({ category: e.target.value })}
           >
-            {productFamilies.map((f) => (
+            {productCategories.map((f) => (
               <option key={f.name}>{f.name}</option>
             ))}
           </select>
@@ -70,17 +67,18 @@ export default function ProductEditor({
       </div>
       <div className="admin-line-options">
         <span>Aparece en las líneas</span>
-        {['Pegalo', 'Artesanato', 'Instalador'].map((l) => (
+        {['Instalador', 'Hobbista'].map((l) => (
           <label key={l}>
             <input
               type="checkbox"
-              checked={product.lines.includes(l)}
-              disabled={product.line === l}
+              checked={product.useLines.includes(
+                l as 'Instalador' | 'Hobbista',
+              )}
               onChange={(e) =>
                 onEdit({
-                  lines: e.target.checked
-                    ? [...product.lines, l]
-                    : product.lines.filter((x) => x !== l),
+                  useLines: e.target.checked
+                    ? [...product.useLines, l as 'Instalador' | 'Hobbista']
+                    : product.useLines.filter((x) => x !== l),
                 })
               }
             />

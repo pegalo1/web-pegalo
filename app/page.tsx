@@ -80,10 +80,10 @@ export default async function Page() {
                 name: product.name,
                 brand: {
                   '@type': 'Brand',
-                  name: product.line,
+                  name: product.brand,
                 },
                 description: product.use,
-                category: product.family,
+                category: product.category,
                 ...(product.image ? { image: absoluteUrl(product.image) } : {}),
                 ...(product.technicalPdf
                   ? { subjectOf: absoluteUrl(product.technicalPdf) }

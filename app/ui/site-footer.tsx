@@ -1,19 +1,20 @@
+import SectionLink from './section-link';
 import PegaloName from './pegalo-name';
 
-export default function SiteFooter({ home = true }: { home?: boolean }) {
+export default function SiteFooter() {
   return (
     <footer className="company-footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <a
-            href={home ? '#inicio' : '/#inicio'}
+          <SectionLink
+            href="/inicio"
             className="logo"
             aria-label="Pegalo, volver al inicio"
           >
             <span className="pegalo-wordmark" aria-hidden="true">
               PEGALO<sup className="pegalo-registered">®</sup>
             </span>
-          </a>
+          </SectionLink>
           <p>
             Desde 1998 comercializamos adhesivos y selladores para comercios,
             distribuidores y profesionales de todo Argentina.

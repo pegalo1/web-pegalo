@@ -1,4 +1,5 @@
 'use client';
+import SectionLink from './section-link';
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -10,7 +11,7 @@ const topics = [
     label: 'Venta mayorista',
     answer:
       '¡Sí, vendemos por mayor! Elegí los productos y presentaciones del catálogo. Con las cantidades y tu localidad, nuestro equipo te confirma disponibilidad, condiciones de compra y entrega.',
-    href: '#catalogo',
+    href: '/productos',
     link: 'Explorar el catálogo',
   },
   {
@@ -22,7 +23,7 @@ const topics = [
     label: 'Catálogo de productos',
     answer:
       'Podés explorar los productos en el catálogo de la web. Para pedir la lista de precios, conocer promociones y confirmar disponibilidad, escribinos por WhatsApp.',
-    href: '#catalogo',
+    href: '/productos',
     link: 'Ver catálogo de productos',
   },
   {
@@ -188,9 +189,9 @@ export default function FaqChat({ hidden }: { hidden: boolean }) {
               <section className="faq-chat-answer-box" aria-label="Respuesta del asistente" aria-live="polite">
                 <p>{activeTopic.answer}</p>
                 {activeTopic.href && (
-                  <a href={activeTopic.href} onClick={close}>
+                  <SectionLink href={activeTopic.href} onClick={close}>
                     {activeTopic.link}
-                  </a>
+                  </SectionLink>
                 )}
               </section>
             )}

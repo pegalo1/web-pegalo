@@ -1,4 +1,5 @@
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { sectionRoutes } from '../app/site-routes.mjs';
 import { relative } from 'node:path';
 
 const output = new URL('../dist/client/', import.meta.url);
@@ -9,7 +10,8 @@ const products = (await readdir(productRoot, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort();
 
-const paths = ['/', ...products.map((slug) => `/productos/${slug}/`)];
+for (const { path } of sectionRoutes) await stat(new URL(`.${path}/index.html`, output));
+const paths = ['/', ...sectionRoutes.filter(({ id }) => id !== 'inicio').map(({ path }) => `${path}/`), ...products.map((slug) => `/productos/${slug}/`)];
 await writeFile(new URL('robots.txt', output),
   `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile(new URL('sitemap.xml', output),

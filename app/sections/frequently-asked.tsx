@@ -28,13 +28,13 @@ export default function FrequentlyAsked() {
               las siliconas Pegalo de las fichas enlazadas.
             </p>
             <p>
-              <Link href="/fichas/ficha-silicona-neutra-pegalo.pdf">
+              <a href="/fichas/ficha-silicona-neutra-pegalo.pdf" target="_blank" rel="noopener noreferrer">
                 Ficha de silicona neutra (PDF)
-              </Link>{' '}
+              </a>{' '}
               ·{' '}
-              <Link href="/fichas/ficha-silicona-acetica-pegalo.pdf">
+              <a href="/fichas/ficha-silicona-acetica-pegalo.pdf" target="_blank" rel="noopener noreferrer">
                 Ficha de silicona acética (PDF)
-              </Link>
+              </a>
             </p>
           </div>
         </details>
@@ -53,9 +53,9 @@ export default function FrequentlyAsked() {
               exteriores, no se recomienda para inmersión continua en agua.
             </p>
             <p>
-              <Link href="/fichas/ficha-sellador-zingueria-artesanato.pdf">
+              <a href="/fichas/ficha-sellador-zingueria-artesanato.pdf" target="_blank" rel="noopener noreferrer">
                 Ver ficha del sellador de zinguería (PDF)
-              </Link>
+              </a>
             </p>
           </div>
         </details>
@@ -75,9 +75,9 @@ export default function FrequentlyAsked() {
               contacto directo con alimentos.
             </p>
             <p>
-              <Link href="/fichas/ficha-crema-epoxy-pegalo.pdf">
+              <a href="/fichas/ficha-crema-epoxy-pegalo.pdf" target="_blank" rel="noopener noreferrer">
                 Ver ficha del adhesivo epoxi (PDF)
-              </Link>
+              </a>
             </p>
           </div>
         </details>
@@ -87,7 +87,7 @@ export default function FrequentlyAsked() {
           <div className="faq-answer">
             <p>
               Elegí los productos y sus presentaciones en el{' '}
-              <Link href="#catalogo">catálogo</Link> y armá tu consulta. Indicanos las
+              <Link href="/productos">catálogo</Link> y armá tu consulta. Indicanos las
               cantidades y tu localidad; el equipo comercial te confirmará
               precios, disponibilidad, condiciones de compra y opciones de entrega.
             </p>

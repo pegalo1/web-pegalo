@@ -52,13 +52,18 @@ export default function ProductDetail({
       </div>
       <div className="detail-copy">
         <p className="eyebrow">
-          LÍNEA{' '}
-          {selected.line === 'Pegalo' ? (
+          MARCA{' '}
+          {selected.brand === 'Pegalo' ? (
             <PegaloName />
           ) : (
-            selected.line.toUpperCase()
+            selected.brand.toUpperCase()
           )}
         </p>
+        {selected.useLines.length > 0 && (
+          <p className="eyebrow">
+            LÍNEA DE USO: {selected.useLines.join(', ').toUpperCase()}
+          </p>
+        )}
         <h1 className="detail-title product-page-title">
           {variants.length > 1 ? 'Cianoacrilato Pegalo' : selected.name}
         </h1>

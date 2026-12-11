@@ -42,7 +42,7 @@ const file = (v: unknown, image = false) =>
   (v === '' ||
     (image
       ? /^\/productos\/[a-z0-9-]+\.png$/.test(v)
-      : (v === '/fichas/silicona-acetica.pdf' || products.some((p) => p.pdf === v))) ||
+      : products.some((p) => p.pdf === v)) ||
     new RegExp(
       '^/api/admin/files/[a-f0-9-]{36}\\.' +
         (image ? '(png|jpg|webp)' : 'pdf') +

@@ -28,6 +28,10 @@ import './styles/documents.css';
 import './styles/simple-view.css';
 import { useSimpleView } from './ui/use-simple-view';
 
+// Each section URL mounts Home again, so this lives outside the component.
+// A full page load resets it, which keeps direct visits from animating.
+let sectionShown = false;
+
 export default function Home({
   products,
   distributors,
@@ -91,7 +95,10 @@ export default function Home({
     }
     const route = sectionRoutes.find(({ path }) => path === pathname.replace(/\/$/, ''));
     if (!route) return;
-    const frame = requestAnimationFrame(() => focusSection(route.id));
+    // The first section a visit opens on appears in place; later menu moves slide there.
+    const smooth = sectionShown && !simple;
+    sectionShown = true;
+    const frame = requestAnimationFrame(() => focusSection(route.id, smooth));
     return () => cancelAnimationFrame(frame);
   }, [pathname, router, simple]);
   const catalogProducts = uniqueProducts(products);

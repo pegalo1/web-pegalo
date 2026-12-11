@@ -1,10 +1,10 @@
 'use client';
+import SectionLink from '../ui/section-link';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import { productFamilies } from './products';
 import type { ManagedProduct as Product } from './content-policy';
 import { productPath } from './product-links';
 import { presentationBadges } from './product-presentations';
@@ -12,13 +12,16 @@ import PegaloName from '../ui/pegalo-name';
 
 type CatalogSectionProps = {
   catalogUnavailable: boolean;
-  filter: string;
-  setFilter: (value: string) => void;
-  family: string;
-  setFamily: (value: string) => void;
+  brand: string;
+  setBrand: (value: string) => void;
+  useLine: string;
+  setUseLine: (value: string) => void;
+  category: string;
+  setCategory: (value: string) => void;
   query: string;
   setQuery: (value: string) => void;
   visible: Product[];
+  catalogProducts: Product[];
   shownProducts: Product[];
   visibleCount: number;
   setVisibleCount: Dispatch<SetStateAction<number>>;
@@ -27,18 +30,29 @@ type CatalogSectionProps = {
 
 export default function CatalogSection({
   catalogUnavailable,
-  filter,
-  setFilter,
-  family,
-  setFamily,
+  brand,
+  setBrand,
+  useLine,
+  setUseLine,
+  category,
+  setCategory,
   query,
   setQuery,
   visible,
+  catalogProducts,
   shownProducts,
   visibleCount,
   setVisibleCount,
   onQuoteOpen,
 }: CatalogSectionProps) {
+  const brands = [...new Set(catalogProducts.map((product) => product.brand))];
+  const useLines = [
+    ...new Set(catalogProducts.flatMap((product) => product.useLines)),
+  ];
+  const categories = [
+    ...new Set(catalogProducts.map((product) => product.category)),
+  ];
+
   return (
     <section className="catalog section" id="catalogo" tabIndex={-1}>
       <div className="section-heading" data-reveal>
@@ -67,23 +81,55 @@ export default function CatalogSection({
             <button className="button" onClick={() => onQuoteOpen()}>
               Consultar a ventas
             </button>
-            <a href="#descargas">Ver folleto</a>
+            <SectionLink href="/descargas">Ver folleto</SectionLink>
           </div>
         </div>
       ) : (
         <>
           <div className="catalog-tools">
-            <div className="filters" aria-label="Filtrar por línea">
-              {['Todos', 'Pegalo', 'Artesanato', 'Instalador'].map((l) => (
-                <button
-                  aria-pressed={filter === l}
-                  key={l}
-                  onClick={() => setFilter(l)}
-                  className={filter === l ? 'active' : ''}
+            <div className="catalog-filters">
+              <label className="catalog-filter">
+                <span>Marca</span>
+                <select
+                  value={brand}
+                  onChange={(event) => setBrand(event.target.value)}
                 >
-                  {l}
-                </button>
-              ))}
+                  <option value="Todos">Todas</option>
+                  {brands.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="catalog-filter">
+                <span>Línea de uso</span>
+                <select
+                  value={useLine}
+                  onChange={(event) => setUseLine(event.target.value)}
+                >
+                  <option value="Todos">Todas</option>
+                  {useLines.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="catalog-filter">
+                <span>Tipo de producto</span>
+                <select
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                >
+                  <option value="Todos">Todas</option>
+                  {categories.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             <label className="search">
               <Search size={18} />
@@ -96,41 +142,35 @@ export default function CatalogSection({
               />
             </label>
           </div>
-          <div
-            className="family-filters"
-            aria-label="Filtrar por tipo de producto"
-          >
-            {['Todos', ...productFamilies.map((group) => group.name)].map(
-              (group) => (
-                <button
-                  key={group}
-                  aria-pressed={family === group}
-                  onClick={() => setFamily(group)}
-                >
-                  {group === 'Todos' ? 'Todos los tipos' : group}
-                </button>
-              ),
-            )}
-          </div>
           <div className="catalog-summary">
             <output className="result-count">
               Mostrando {shownProducts.length} de {visible.length} productos
             </output>
-            {(family !== 'Todos' || filter !== 'Todos' || query) && (
+            {(category !== 'Todos' ||
+              useLine !== 'Todos' ||
+              brand !== 'Todos' ||
+              query) && (
               <button
+                type="button"
                 onClick={() => {
-                  setFamily('Todos');
-                  setFilter('Todos');
+                  setCategory('Todos');
+                  setUseLine('Todos');
+                  setBrand('Todos');
                   setQuery('');
                 }}
               >
-                Limpiar filtros <X size={14} />
+                Limpiar filtros
               </button>
             )}
             <span>
               Seleccioná los productos sobre los que querés consultar.
             </span>
           </div>
+          <p className="catalog-brochure-link">
+            <a href="/documentos/folleto-pegalo.pdf" target="_blank" rel="noreferrer">
+              Ver folleto de Pegalo (PDF)
+            </a>
+          </p>
           <div className="product-grid" id="catalog-product-grid">
             {visible.map((p, index) => (
               <article
@@ -145,7 +185,7 @@ export default function CatalogSection({
                 >
                   <div className="product-image">
                     <span className="product-line">
-                      {p.line === 'Pegalo' ? <PegaloName /> : p.line}
+                      {p.brand === 'Pegalo' ? <PegaloName /> : p.brand}
                     </span>
                     <Image
                       unoptimized
@@ -223,8 +263,9 @@ export default function CatalogSection({
                 className="button"
                 onClick={() => {
                   setQuery('');
-                  setFilter('Todos');
-                  setFamily('Todos');
+                  setBrand('Todos');
+                  setUseLine('Todos');
+                  setCategory('Todos');
                 }}
               >
                 Ver todos los productos

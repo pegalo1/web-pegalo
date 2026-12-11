@@ -1,27 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import SectionLink from './section-link';
+import { sectionRoutes } from '../site-routes.mjs';
 import { Menu, X } from 'lucide-react';
 
-export const navigation = [
-  ['Inicio', 'inicio'],
-  ['Productos', 'catalogo'],
-  ['Descargas', 'descargas'],
-  ['Empresa', 'empresa'],
-  ['Dónde estamos', 'donde-atendemos'],
-  ['Contacto', 'contacto'],
-];
+export const navigation = sectionRoutes.map(({ label, id }) => [label, id]);
 
 export default function SiteHeader({
-  home = false,
   quoteCount = 0,
   onQuote,
   menu: controlledMenu,
   onMenuChange,
   activeSection,
 }: {
-  home?: boolean;
   quoteCount?: number;
   onQuote?: () => void;
   menu?: boolean;
@@ -32,7 +24,7 @@ export default function SiteHeader({
   const menu = controlledMenu ?? localMenu;
   const setMenu = onMenuChange ?? setLocalMenu;
   const toggle = useRef<HTMLButtonElement>(null);
-  const href = (id: string) => `${home ? '' : '/'}#${id}`;
+  const href = (id: string) => sectionRoutes.find((route) => route.id === id)!.path;
   useEffect(() => {
     if (!menu) return;
     const close = (event: KeyboardEvent) => {
@@ -56,7 +48,7 @@ export default function SiteHeader({
   return (
     <>
       <header className="header">
-        <Link
+        <SectionLink
           href={href('inicio')}
           className="logo"
           aria-label="Pegalo, inicio"
@@ -64,16 +56,16 @@ export default function SiteHeader({
           <span className="pegalo-wordmark" aria-hidden="true">
             PEGALO<sup className="pegalo-registered">®</sup>
           </span>
-        </Link>
+        </SectionLink>
         <nav aria-label="Navegación principal">
           {navigation.map(([label, id]) => (
-            <Link
+            <SectionLink
               key={id}
               href={href(id)}
               aria-current={activeSection === id ? 'location' : undefined}
             >
               {label}
-            </Link>
+            </SectionLink>
           ))}
         </nav>
         {onQuote ? (
@@ -81,9 +73,9 @@ export default function SiteHeader({
             {quoteLabel}
           </button>
         ) : (
-          <Link href="/?consulta=1#catalogo" className={quoteClass}>
+          <SectionLink href="/productos?consulta=1" className={quoteClass}>
             {quoteLabel}
-          </Link>
+          </SectionLink>
         )}
         <button
           ref={toggle}
@@ -104,9 +96,9 @@ export default function SiteHeader({
           aria-label="Navegación móvil"
         >
           {navigation.map(([label, id]) => (
-            <Link key={id} href={href(id)} onClick={() => setMenu(false)}>
+            <SectionLink key={id} href={href(id)} onClick={() => setMenu(false)}>
               {label}
-            </Link>
+            </SectionLink>
           ))}
         </nav>
       )}

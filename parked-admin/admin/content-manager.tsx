@@ -14,7 +14,7 @@ import {
   type ManagedProduct,
   type Distributor,
 } from '../content-policy';
-import { productFamilies } from '../products';
+import { productCategories } from '../products';
 import type { DocumentInfo } from '../document-policy';
 import DocumentManager from './document-manager';
 import '../documents.css';
@@ -91,15 +91,15 @@ export default function ContentManager({
           {
             id,
             name: 'Nuevo producto',
-            line: 'Pegalo',
-            lines: ['Pegalo'],
+            brand: 'Pegalo',
+            useLines: [],
+            category: productCategories[0].name,
             size: '',
             use: '',
             colors: '',
             url: null,
             image: '',
             technicalPdf: '',
-            family: productFamilies[0].name,
             active: false,
           },
         ],

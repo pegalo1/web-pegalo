@@ -87,7 +87,7 @@ export default function FrequentlyAsked() {
           <div className="faq-answer">
             <p>
               Elegí los productos y sus presentaciones en el{' '}
-              <Link href="#catalogo">catálogo</Link> y armá tu consulta. Indicanos las
+              <Link href="/productos">catálogo</Link> y armá tu consulta. Indicanos las
               cantidades y tu localidad; el equipo comercial te confirmará
               precios, disponibilidad, condiciones de compra y opciones de entrega.
             </p>

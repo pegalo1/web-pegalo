@@ -18,7 +18,9 @@ const { readQuote, normalizeQuantity } = await moduleFrom(
   '../app/quote/quote-data.ts',
 );
 const { distanceAtY } = await moduleFrom('../app/sections/scroll-path.ts');
-const { products, productFamilies } = await moduleFrom('../app/catalog/products.ts');
+const { products, productCategories } = await moduleFrom(
+  '../app/catalog/products.ts',
+);
 const known = new Set(products.map((p) => p.id));
 const { quoteOptions, quotePresentation, quoteProductId } = await moduleFrom(
   '../app/catalog/product-presentations.ts',
@@ -109,11 +111,46 @@ await test('quantities remain whole positive units within the supported range', 
     [{ id: 'acetica', quantity: 24 }],
   );
 });
-await test('all catalog products have one family and an available local photograph', async () => {
+await test('products have one brand and category, keep existing installer memberships and have a local photograph', async () => {
   assert.equal(known.size, 23);
+  const installerProducts = products
+    .filter((product) => product.useLines.includes('Instalador'))
+    .map((product) => product.id)
+    .sort();
+  assert.deepEqual(installerProducts, [
+    'acetica',
+    'acrilico',
+    'artesanato',
+    'automotor',
+    'construccion',
+    'epoxi',
+    'espuma',
+    'neutra',
+    'pistola',
+    'roscas',
+    'teflon',
+    'temperatura',
+    'zingueria',
+  ]);
+  assert.deepEqual(
+    [...new Set(products.map((product) => product.brand))].sort(),
+    ['Artesanato', 'Pegalo'],
+  );
+  assert.ok(products.every((product) => product.useLines.length <= 2));
+  assert.ok(!products.some((product) => product.useLines.includes('Hobbista')));
   for (const p of products) {
     assert.equal(
-      productFamilies.filter((f) => f.ids.includes(p.id)).length,
+      p.category,
+      productCategories.find((category) => category.ids.includes(p.id))?.name,
+      p.id,
+    );
+    assert.ok(
+      productCategories.some((category) => category.name === p.category),
+      p.id,
+    );
+    assert.equal(
+      productCategories.filter((category) => category.ids.includes(p.id))
+        .length,
       1,
       p.id,
     );

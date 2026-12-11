@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import SectionLink, { focusSection } from './ui/section-link';
+import { sectionRoutes } from './site-routes.mjs';
 import { productPath, uniqueProducts } from './catalog/product-links';
 import CatalogSection from './catalog/catalog-section';
 import QuoteDialog from './quote/quote-dialog';
@@ -13,7 +15,10 @@ import './styles/business-stack.css';
 import './styles/business-sections.css';
 import SiteHeader, { navigation } from './ui/site-header';
 import SiteFooter from './ui/site-footer';
-import type { ManagedProduct as Product, Distributor } from './catalog/content-policy';
+import type {
+  ManagedProduct as Product,
+  Distributor,
+} from './catalog/content-policy';
 import { useQuote } from './quote/use-quote';
 import StoryJourney from './sections/story-journey';
 import Downloads from './sections/downloads';
@@ -34,13 +39,19 @@ export default function Home({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
   const { simple } = useSimpleView();
   const [menu, setMenu] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4);
-  const [filter, updateFilter] = useState('Todos');
+  const [brand, updateBrand] = useState('Todos');
+  const [useLine, updateUseLine] = useState('Todos');
   const [query, updateQuery] = useState('');
-  const setFilter = (value: string) => {
-    updateFilter(value);
+  const setBrand = (value: string) => {
+    updateBrand(value);
+    setVisibleCount(4);
+  };
+  const setUseLine = (value: string) => {
+    updateUseLine(value);
     setVisibleCount(4);
   };
   const setQuery = (value: string) => {
@@ -48,18 +59,22 @@ export default function Home({
     setVisibleCount(4);
   };
   const { ids: quote, setIds: setQuote } = useQuote(products);
-  const [family, updateFamily] = useState('Todos');
-  const setFamily = (value: string) => {
-    updateFamily(value);
+  const [category, updateCategory] = useState('Todos');
+  const setCategory = (value: string) => {
+    updateCategory(value);
     setVisibleCount(4);
   };
   const [activeSection, setActiveSection] = useState('inicio');
   const [quoteOpen, setQuoteOpen] = useState(false);
   useEffect(() => {
     const openLinkedProduct = () => {
-      if (new URL(window.location.href).searchParams.get('consulta') === '1')
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('consulta') === '1') {
         setQuoteOpen(true);
-      const id = new URL(window.location.href).searchParams.get('producto');
+        url.searchParams.delete('consulta');
+        window.history.replaceState(window.history.state, '', url);
+      }
+      const id = url.searchParams.get('producto');
       const product = products.find((product) => product.id === id);
       if (product) router.replace(productPath(product));
     };
@@ -67,12 +82,25 @@ export default function Home({
     window.addEventListener('popstate', openLinkedProduct);
     return () => window.removeEventListener('popstate', openLinkedProduct);
   }, [products, router]);
+  useEffect(() => {
+    const legacyRoute = sectionRoutes.find(({ id }) => `#${id}` === window.location.hash)
+      ?? (window.location.hash === '#productos' ? sectionRoutes[1] : undefined);
+    if (legacyRoute) {
+      router.replace(`${legacyRoute.path}${window.location.search}`, { scroll: false });
+      return;
+    }
+    const route = sectionRoutes.find(({ path }) => path === pathname.replace(/\/$/, ''));
+    if (!route) return;
+    const frame = requestAnimationFrame(() => focusSection(route.id));
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, router, simple]);
   const catalogProducts = uniqueProducts(products);
   const visible = catalogProducts.filter(
     (p) =>
-      (filter === 'Todos' || p.lines.includes(filter)) &&
-      (family === 'Todos' || p.family === family) &&
-      `${p.name} ${p.use}`
+      (brand === 'Todos' || p.brand === brand) &&
+      (useLine === 'Todos' || p.useLines.some((line) => line === useLine)) &&
+      (category === 'Todos' || p.category === category) &&
+      `${p.name} ${p.brand} ${p.category} ${p.useLines.join(' ')} ${p.use}`
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
@@ -84,9 +112,9 @@ export default function Home({
         ),
   );
   const shownProducts = visible.slice(0, visibleCount);
-  const browse = (line: string, productFamily = 'Todos') => {
-    setFilter(line);
-    setFamily(productFamily);
+  const browse = (productBrand: string, productCategory = 'Todos') => {
+    setBrand(productBrand);
+    setCategory(productCategory);
     setQuery('');
     document.getElementById('catalogo')?.scrollIntoView({
       behavior:
@@ -198,7 +226,7 @@ export default function Home({
           {
             name: 'search_pegalo_catalog',
             description:
-              'Search the public Pegalo catalog by product name or application. Returns product IDs, names, lines, presentations and uses. Does not add products or send a consultation.',
+              'Search the public Pegalo catalog by product name or application. Returns product IDs, names, brands, use lines, product types, presentations and uses. Does not add products or send a consultation.',
             inputSchema: {
               type: 'object',
               properties: { query: { type: 'string' } },
@@ -225,7 +253,9 @@ export default function Home({
                 .map((p) => ({
                   id: p.id,
                   name: p.name,
-                  lines: p.lines,
+                  brand: p.brand,
+                  useLines: p.useLines,
+                  category: p.category,
                   presentation: p.size,
                   application: p.use,
                 }));
@@ -247,7 +277,6 @@ export default function Home({
         Saltar al contenido
       </a>
       <SiteHeader
-        home
         quoteCount={quote.length}
         onQuote={() => setQuoteOpen(true)}
         menu={menu}
@@ -269,8 +298,8 @@ export default function Home({
               id="productos"
               aria-label="Accesos directos"
             >
-              <a href="#catalogo">Consultar productos</a>
-              <a href="#descargas">Descargas</a>
+              <SectionLink href="/productos">Consultar productos</SectionLink>
+              <SectionLink href="/descargas">Descargas</SectionLink>
               <button onClick={() => setQuoteOpen(true)}>
                 Consulta mayorista
               </button>
@@ -288,13 +317,16 @@ export default function Home({
         )}
         <CatalogSection
           catalogUnavailable={catalogUnavailable}
-          filter={filter}
-          setFilter={setFilter}
-          family={family}
-          setFamily={setFamily}
+          brand={brand}
+          setBrand={setBrand}
+          useLine={useLine}
+          setUseLine={setUseLine}
+          category={category}
+          setCategory={setCategory}
           query={query}
           setQuery={setQuery}
           visible={visible}
+          catalogProducts={catalogProducts}
           shownProducts={shownProducts}
           visibleCount={visibleCount}
           setVisibleCount={setVisibleCount}

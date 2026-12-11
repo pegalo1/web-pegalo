@@ -23,8 +23,8 @@ export default function Downloads() {
           <FileText size={30} aria-hidden="true" />
           <h3>Folleto</h3>
           <p>Descargá el folleto institucional y comercial de Pegalo.</p>
-          <a href="/documentos/folleto-pegalo-comprimido.pdf" download>
-            Descargar PDF
+          <a href="/documentos/folleto-pegalo.pdf" target="_blank" rel="noreferrer">
+            Ver folleto PDF
           </a>
         </article>
       </div>

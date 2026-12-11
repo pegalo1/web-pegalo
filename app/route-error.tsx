@@ -31,7 +31,7 @@ export default function RouteError({
             : 'Ocurrió un problema al cargar el contenido. Podés volver a intentarlo o ir al inicio.'}
       </p>
       <div className="route-state-actions">
-        <Link href={product ? '/#catalogo' : '/'}>
+        <Link href={product ? '/productos' : '/'}>
           {product ? 'Ver catálogo' : 'Volver al inicio'}
         </Link>
         {reset && (

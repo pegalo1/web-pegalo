@@ -2,7 +2,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { loadActiveProducts } from '../../catalog/product-catalog';
-import { productPath, productSlug, uniqueProducts } from '../../catalog/product-links';
+import {
+  productPath,
+  productSlug,
+  uniqueProducts,
+} from '../../catalog/product-links';
 import { absoluteUrl, jsonLd, pageMetadata } from '../../seo';
 import ProductDetail from '../../catalog/product-detail';
 import ProductPageHeader from '../../catalog/product-page-header';
@@ -17,7 +21,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const products = await loadActiveProducts();
-  return uniqueProducts(products).map((product) => ({ slug: productSlug(product) }));
+  return uniqueProducts(products).map((product) => ({
+    slug: productSlug(product),
+  }));
 }
 
 async function productData(params: Props['params']) {
@@ -61,8 +67,7 @@ export default async function ProductPage({ params }: Props) {
     .filter(
       (item) =>
         productSlug(item) !== productSlug(product) &&
-        item.family &&
-        item.family === product.family,
+        item.category === product.category,
     )
     .slice(0, 4);
   const structuredData = {
@@ -73,8 +78,8 @@ export default async function ProductPage({ params }: Props) {
         name,
         description: product.use,
         url: absoluteUrl(productPath(product)),
-        brand: { '@type': 'Brand', name: product.line },
-        category: product.family,
+        brand: { '@type': 'Brand', name: product.brand },
+        category: product.category,
         ...(variants.length === 1 ? { sku: product.id } : {}),
         image: variants
           .filter((item) => item.image)
@@ -122,7 +127,7 @@ export default async function ProductPage({ params }: Props) {
         <nav className="product-breadcrumb" aria-label="Ruta de navegación">
           <Link href="/">Inicio</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/#catalogo">Productos</Link>
+          <Link href="/productos">Productos</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{name}</span>
         </nav>
@@ -137,7 +142,7 @@ export default async function ProductPage({ params }: Props) {
                 <article className="product-card" key={item.id}>
                   <Link className="product-open" href={productPath(item)}>
                     <div className="product-image">
-                      <span className="product-line">{item.line}</span>
+                      <span className="product-line">{item.brand}</span>
                       <Image
                         unoptimized
                         width={500}
@@ -157,7 +162,7 @@ export default async function ProductPage({ params }: Props) {
           </section>
         )}
       </main>
-      <SiteFooter home={false} />
+      <SiteFooter />
     </div>
   );
 }

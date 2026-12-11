@@ -1,8 +1,7 @@
-import { products, productFamilies, type Product } from './products';
+import { products, productCategories, type Product } from './products';
 export type ManagedProduct = Product & {
   image?: string;
   technicalPdf?: string;
-  family?: string;
   active?: boolean;
 };
 export type Distributor = {
@@ -27,7 +26,6 @@ export const defaultContent: SiteContent = {
     active: true,
     image: `/productos/${p.id}.png`,
     technicalPdf: p.pdf || '',
-    family: productFamilies.find((f) => f.ids.includes(p.id))?.name || '',
   })),
   distributors: [],
 };
@@ -69,20 +67,17 @@ export function validateContent(value: unknown): value is SiteContent {
         p &&
         id(p.id) &&
         text(p.name, 150) &&
-        ['Pegalo', 'Artesanato', 'Instalador'].includes(p.line) &&
-        Array.isArray(p.lines) &&
-        p.lines.length > 0 &&
-        p.lines.length <= 3 &&
-        p.lines.every((l) =>
-          ['Pegalo', 'Artesanato', 'Instalador'].includes(l),
-        ) &&
+        ['Pegalo', 'Artesanato'].includes(p.brand) &&
+        Array.isArray(p.useLines) &&
+        p.useLines.length <= 2 &&
+        p.useLines.every((line) => ['Instalador', 'Hobbista'].includes(line)) &&
         text(p.size, 150) &&
         text(p.use, 3000) &&
         text(p.colors, 300, false) &&
         typeof p.active === 'boolean' &&
         file(p.image, true) &&
         file(p.technicalPdf) &&
-        productFamilies.some((f) => f.name === p.family),
+        productCategories.some((category) => category.name === p.category),
     ) &&
     v.distributors.every(
       (d) =>

@@ -1,2 +1,20 @@
 @import './story-layout.css';
 @import './story-responsive.css';
+
+.journey-finale-track {
+  position: relative;
+  margin-top: -45px;
+  background: #102a83;
+  border-radius: 64px 64px 0 0;
+}
+.journey-finale-track .journey-finale {
+  position: sticky;
+  top: var(--finale-top, 80px);
+  margin-top: 0;
+  min-height: calc(100svh - var(--finale-top, 80px));
+  padding-top: clamp(36px, 7vh, 80px);
+  padding-bottom: 36px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-finale-track .journey-finale { position: relative; top: auto; }
+}

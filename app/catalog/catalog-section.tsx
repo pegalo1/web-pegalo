@@ -167,7 +167,7 @@ export default function CatalogSection({
             </span>
           </div>
           <p className="catalog-brochure-link">
-            <a href="/documentos/folleto-pegalo.pdf" target="_blank" rel="noreferrer">
+            <a href="/documentos/folleto-pegalo-comprimido.pdf" target="_blank" rel="noreferrer">
               Ver folleto de Pegalo (PDF)
             </a>
           </p>
